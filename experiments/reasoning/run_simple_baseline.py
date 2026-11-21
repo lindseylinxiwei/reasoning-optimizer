@@ -423,6 +423,7 @@ class SimpleBaselineAgent:
             "blackvault": "Average distinct locations per document for UFO sighting analysis",
             "biodex": "Rank Precision at 5/10 and Term Recall for biochemical reaction prediction",
             "sustainability": "Economic activity accuracy and company name accuracy for sustainability analysis",
+            "sustainability_assurance": "Micro-F1 over (report ID, assurance provider) pairs; verbatim evidence quotes are diagnostics only",
             "game_reviews": "Combined accuracy score for game review sentiment analysis",
             "medec": "Combined score for medical entity classification",
             "facility": "Combined score (urgency, sentiment, and categories accuracy) for facility support message classification"

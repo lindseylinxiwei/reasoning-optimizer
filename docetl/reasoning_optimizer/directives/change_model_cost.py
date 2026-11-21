@@ -80,7 +80,18 @@ MODEL_STATS = {
         "gemini-2.5-pro": {"acc": 0.72196783625731, "cost": 10.528458},
         "gemini-2.5-flash-lite": {"acc": 0.6054982297865206, "cost": 0.497641},
     },
-    
+    "sustainability_assurance": {
+        # Gemini sweep on the original pipeline, train split (40 reports), 2026-11-16; provider_micro_f1.
+        # gemini-3-flash-preview left out: 8 of its calls timed out and dropped reports.
+        "gemini-3.1-flash-lite": {"acc": 0.5396825396825397, "cost": 1.135006},
+        "gemini-3.5-flash-lite": {"acc": 0.723404255319149, "cost": 1.348865},
+        "gemini-3.7-flash": {"acc": 0.8780487804878049, "cost": 3.456427},
+        "gemini-3.6-flash": {"acc": 0.9302325581395349, "cost": 3.464884},
+        "gemini-3.8-flash": {"acc": 0.926829268292683, "cost": 3.911237},
+        "gemini-3.5-flash": {"acc": 0.9302325581395349, "cost": 7.555652},
+        "gemini-4-argon": {"acc": 0.9090909090909091, "cost": 8.473574},
+        "gemini-3.1-pro-preview": {"acc": 0.8695652173913043, "cost": 12.560306},
+    },
 }
 
 FRONTIER_MODELS = {
@@ -125,7 +136,13 @@ FRONTIER_MODELS = {
     "game_reviews": {
         "gpt-4.1-nano",
         "gpt-5-nano"
-    }
+    },
+    "sustainability_assurance": {
+        "gemini-3.1-flash-lite",
+        "gemini-3.5-flash-lite",
+        "gemini-3.6-flash",
+        "gemini-3.7-flash",
+    },
 }
 
 
@@ -198,7 +215,19 @@ MODEL_COSTS = {
         "gpt-4o-mini": 0.602058,
         "gemini-2.5-pro": 10.528458,
         "gemini-2.5-flash-lite": 0.497641,
-    }
+    },
+    "sustainability_assurance": {
+        # Gemini sweep on the original pipeline, train split (40 reports), 2026-11-16; provider_micro_f1.
+        # gemini-3-flash-preview left out: 8 of its calls timed out and dropped reports.
+        "gemini-3.1-flash-lite": 1.135006,
+        "gemini-3.5-flash-lite": 1.348865,
+        "gemini-3.7-flash": 3.456427,
+        "gemini-3.6-flash": 3.464884,
+        "gemini-3.8-flash": 3.911237,
+        "gemini-3.5-flash": 7.555652,
+        "gemini-4-argon": 8.473574,
+        "gemini-3.1-pro-preview": 12.560306,
+    },
 }
 
 first_layer_yaml_paths = {
@@ -241,7 +270,14 @@ first_layer_yaml_paths = {
     "game_reviews": [
         "gpt_4.1_nano_config.yaml",
         "gpt_5_nano_config.yaml",
-    ]
+    ],
+    "sustainability_assurance": [
+        "gemini_3.1_flash_lite_config.yaml",
+        "gemini_3.5_flash_lite_config.yaml",
+        "gemini_3.6_flash_config.yaml",
+        "gemini_3.7_flash_config.yaml",
+        "gemini_3.8_flash_config.yaml",
+    ],
 }
 
 first_layer_yaml_paths_pruned = {
@@ -282,7 +318,14 @@ first_layer_yaml_paths_pruned = {
     "game_reviews": [
         "gpt_4.1_nano_config.yaml",
         "gpt_5_nano_config.yaml",
-    ]
+    ],
+    "sustainability_assurance": [
+        "gemini_3.1_flash_lite_config.yaml",
+        "gemini_3.5_flash_lite_config.yaml",
+        "gemini_3.6_flash_config.yaml",
+        "gemini_3.7_flash_config.yaml",
+        "gemini_3.8_flash_config.yaml",
+    ],
 }
 
 

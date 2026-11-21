@@ -6,6 +6,7 @@ from .blackvault import evaluate_results as blackvault_evaluate
 from .game_reviews import evaluate_results as game_reviews_evaluate
 from .medec import evaluate_results as medec_evaluate
 from .sustainability import evaluate_results as sustainability_evaluate
+from .sustainability_assurance import evaluate_results as sustainability_assurance_evaluate
 from .biodex import evaluate_results as biodex_evaluate
 from .facility import evaluate_results as facility_evaluate
 from experiments.reasoning.label_isolation import label_free_container
@@ -62,6 +63,7 @@ dataset_accuracy_metrics = {
     "game_reviews": "weighted_score",
     "medec": "combined_score",
     "sustainability": "economic_activity_accuracy",
+    "sustainability_assurance": "provider_micro_f1",
     "biodex": "avg_rp_at_5"
 }
 def identify_pareto_frontier(eval_results, dataset):
@@ -85,6 +87,7 @@ def identify_pareto_frontier(eval_results, dataset):
         "game_reviews": "combined_accuracy_score",
         "medec": "combined_score",
         "sustainability": "combined_score",
+        "sustainability_assurance": "provider_micro_f1",
         "biodex": "avg_rp_at_5",
     }
     
@@ -153,6 +156,7 @@ def print_pareto_frontier_summary(eval_results, dataset):
         "game_reviews": "combined_accuracy_score",
         "medec": "combined_score",
         "sustainability": "combined_score",
+        "sustainability_assurance": "provider_micro_f1",
         "biodex": "avg_rp_at_5",
     }
     
@@ -211,6 +215,7 @@ def save_pareto_frontier_results(eval_results, dataset, output_path):
         "game_reviews": "combined_accuracy_score",
         "medec": "combined_score",
         "sustainability": "combined_score",
+        "sustainability_assurance": "provider_micro_f1",
         "biodex": "avg_rp_at_5",
     }
     
@@ -309,6 +314,18 @@ def get_evaluate_func(dataset, mode="train"):
             return medec_evaluate(method_name, results_file_path, original_json_path)
         return medec_eval_func
     
+    elif dataset.lower() == "sustainability_assurance":
+        if mode != "train":
+            raise ValueError(
+                "sustainability_assurance evaluation supports only mode='train'; "
+                "no ground truth is available for other splits."
+            )
+
+        def sustainability_assurance_eval_func(method_name, results_file_path):
+            return sustainability_assurance_evaluate(method_name, results_file_path)
+
+        return sustainability_assurance_eval_func
+
     elif dataset.lower() == "sustainability":
         def sustainability_eval_func(method_name, results_file_path):
             ground_truth_path = "experiments/reasoning/data/company_reports_gt.json"
@@ -709,6 +726,53 @@ def run_dataset_evaluation(dataset, nodes_or_files, output_path, ground_truth_pa
             # Create plots
             _create_medec_plots(eval_results, output_path, root_cost)
     
+    elif dataset.lower() in {"sustainability_assurance"}:
+        # Retain all per-report diagnostics; metric mappings above choose the scalar.
+        scorer = {"sustainability_assurance": sustainability_assurance_evaluate}[dataset.lower()]
+        print(f"\n🧪 Evaluating {dataset} results against reference annotations ...")
+
+        for item in nodes_or_files:
+            if hasattr(item, 'result_path'):
+                jf = item.result_path
+                node_data = {
+                    "node_id": item.get_id(),
+                    "cost": item.cost,
+                    "visits": getattr(item, 'visits', 0),
+                    "value": getattr(item, 'value', 0),
+                }
+            else:
+                jf = item["file_path"]
+                node_data = {
+                    "node_id": item.get("node_id", "unknown"),
+                    "cost": item.get("cost", 0.0),
+                    "visits": item.get("visits", 0),
+                    "value": item.get("value", 0),
+                }
+
+            if jf is None or not Path(jf).exists():
+                continue
+
+            try:
+                metrics = scorer(
+                    method_name, jf, ground_truth_file=ground_truth_path
+                )
+                jp = Path(jf).resolve()
+                op_root = output_path.resolve()
+                if hasattr(jp, "is_relative_to") and jp.is_relative_to(op_root):
+                    display_path = str(jp.relative_to(op_root))
+                else:
+                    display_path = jp.name
+
+                result = {**metrics, "file": display_path, **node_data}
+                if hasattr(item, 'result_path'):
+                    result.update({
+                        "mcts_accuracy": getattr(item, 'mcts_accuracy', None),
+                        "on_frontier": getattr(item, 'on_frontier', False),
+                    })
+                eval_results.append(result)
+            except Exception as e:
+                print(f"   ⚠️  Evaluation failed for {jf}: {e}")
+
     elif dataset.lower() == "sustainability":
         if ground_truth_path is None:
             default_gt = Path("experiments/reasoning/data/company_reports_gt.json")

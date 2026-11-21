@@ -35,4 +35,17 @@ def _cuad_scorer(results_file: str, ground_truth: str):
     return _cuad_evaluate("docetl", results_file, ground_truth, original_json_path)
 
 
-register_scorer("cuad", _cuad_scorer) 
+register_scorer("cuad", _cuad_scorer)
+
+
+from .sustainability_assurance import evaluate_results as _sustainability_assurance_evaluate
+
+
+def _sustainability_assurance_scorer(results_file: str, ground_truth: str):
+    """Score against the assurance train reference; other splits have no labels."""
+    return _sustainability_assurance_evaluate(
+        "docetl", results_file, ground_truth_file=ground_truth
+    )
+
+
+register_scorer("sustainability_assurance", _sustainability_assurance_scorer)
