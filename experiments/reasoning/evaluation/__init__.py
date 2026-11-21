@@ -59,3 +59,13 @@ def _emissions_scorer(results_file: str, ground_truth: str):
 
 
 register_scorer("sustainability_emissions_inventory", _emissions_scorer)
+
+
+from .sustainability_environmental_target_deadlines import evaluate_results as _target_deadlines_evaluate
+
+
+def _target_deadlines_scorer(results_file: str, ground_truth: str):
+    return _target_deadlines_evaluate("docetl", results_file, ground_truth_file=ground_truth)
+
+
+register_scorer("sustainability_environmental_target_deadlines", _target_deadlines_scorer)

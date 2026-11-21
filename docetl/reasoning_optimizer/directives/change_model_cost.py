@@ -104,6 +104,18 @@ MODEL_STATS = {
         "gemini-4-argon": {"acc": 0.9090909090909091, "cost": 8.473574},
         "gemini-3.1-pro-preview": {"acc": 0.8695652173913043, "cost": 12.560306},
     },
+    "sustainability_environmental_target_deadlines": {
+        # Gemini sweep on the original pipeline, train split (40 reports), 2026-11-17; membership_micro_f1.
+        # gemini-3-flash-preview left out: 12 of its extraction calls timed out and dropped reports.
+        "gemini-3.1-flash-lite": {"acc": 0.6367713004484304, "cost": 0.587086},
+        "gemini-3.5-flash-lite": {"acc": 0.6448598130841121, "cost": 0.707724},
+        "gemini-3.6-flash": {"acc": 0.8911917098445595, "cost": 2.079103},
+        "gemini-3.7-flash": {"acc": 0.9081081081081082, "cost": 2.12755},
+        "gemini-3.8-flash": {"acc": 0.9139784946236559, "cost": 2.31407},
+        "gemini-3.5-flash": {"acc": 0.9119170984455959, "cost": 4.629108},
+        "gemini-4-argon": {"acc": 0.8732394366197183, "cost": 4.64922},
+        "gemini-3.1-pro-preview": {"acc": 0.84, "cost": 6.824834},
+    },
 }
 
 FRONTIER_MODELS = {
@@ -161,6 +173,13 @@ FRONTIER_MODELS = {
         "gemini-3.5-flash-lite",
         "gemini-3.6-flash",
         "gemini-3.7-flash",
+    },
+    "sustainability_environmental_target_deadlines": {
+        "gemini-3.1-flash-lite",
+        "gemini-3.5-flash-lite",
+        "gemini-3.6-flash",
+        "gemini-3.7-flash",
+        "gemini-3.8-flash",
     },
 }
 
@@ -259,6 +278,18 @@ MODEL_COSTS = {
         "gemini-4-argon": 8.473574,
         "gemini-3.1-pro-preview": 12.560306,
     },
+    "sustainability_environmental_target_deadlines": {
+        # Gemini sweep on the original pipeline, train split (40 reports), 2026-11-17; membership_micro_f1.
+        # gemini-3-flash-preview left out: 12 of its extraction calls timed out and dropped reports.
+        "gemini-3.1-flash-lite": 0.587086,
+        "gemini-3.5-flash-lite": 0.707724,
+        "gemini-3.6-flash": 2.079103,
+        "gemini-3.7-flash": 2.12755,
+        "gemini-3.8-flash": 2.31407,
+        "gemini-3.5-flash": 4.629108,
+        "gemini-4-argon": 4.64922,
+        "gemini-3.1-pro-preview": 6.824834,
+    },
 }
 
 first_layer_yaml_paths = {
@@ -316,6 +347,13 @@ first_layer_yaml_paths = {
         "gemini_3.7_flash_config.yaml",
         "gemini_3.8_flash_config.yaml",
     ],
+    "sustainability_environmental_target_deadlines": [
+        "gemini_3.1_flash_lite_config.yaml",
+        "gemini_3.5_flash_lite_config.yaml",
+        "gemini_3.6_flash_config.yaml",
+        "gemini_3.7_flash_config.yaml",
+        "gemini_3.8_flash_config.yaml",
+    ],
 }
 
 first_layer_yaml_paths_pruned = {
@@ -365,6 +403,13 @@ first_layer_yaml_paths_pruned = {
         "gemini_3.8_flash_config.yaml",
     ],
     "sustainability_assurance": [
+        "gemini_3.1_flash_lite_config.yaml",
+        "gemini_3.5_flash_lite_config.yaml",
+        "gemini_3.6_flash_config.yaml",
+        "gemini_3.7_flash_config.yaml",
+        "gemini_3.8_flash_config.yaml",
+    ],
+    "sustainability_environmental_target_deadlines": [
         "gemini_3.1_flash_lite_config.yaml",
         "gemini_3.5_flash_lite_config.yaml",
         "gemini_3.6_flash_config.yaml",

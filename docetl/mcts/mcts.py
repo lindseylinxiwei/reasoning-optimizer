@@ -207,6 +207,7 @@ class MCTS:
             "sustainability": "combined_score",
             "sustainability_assurance": "provider_micro_f1",
             "sustainability_emissions_inventory": "combined_score",
+            "sustainability_environmental_target_deadlines": "membership_micro_f1",
             "biodex": "avg_rp_at_5",
         }
         # Set up log file path
@@ -385,6 +386,8 @@ class MCTS:
             primary_metric = self.dataset_metrics.get(self.dataset_name)
             if primary_metric and primary_metric in results:
                 true_accuracy = results[primary_metric]
+            elif self.dataset_name == "sustainability_environmental_target_deadlines":
+                raise ValueError("Membership evaluator must return membership_micro_f1; refusing an incomplete score")
             elif self.dataset_name == "sustainability_emissions_inventory":
                 raise ValueError("Emissions evaluator must return combined_score; refusing a legacy or incomplete score")
             else:

@@ -18,6 +18,7 @@ EMISSIONS_LENIENT_UNITS = True
 def emissions_inventory_evaluate(*args, **kwargs):
     kwargs.setdefault("lenient", EMISSIONS_LENIENT_UNITS)
     return _emissions_inventory_evaluate(*args, **kwargs)
+from .sustainability_environmental_target_deadlines import evaluate_results as target_deadlines_evaluate
 from .biodex import evaluate_results as biodex_evaluate
 from .facility import evaluate_results as facility_evaluate
 from experiments.reasoning.label_isolation import label_free_container
@@ -76,6 +77,7 @@ dataset_accuracy_metrics = {
     "sustainability": "economic_activity_accuracy",
     "sustainability_assurance": "provider_micro_f1",
     "sustainability_emissions_inventory": "combined_score",
+    "sustainability_environmental_target_deadlines": "membership_micro_f1",
     "biodex": "avg_rp_at_5"
 }
 def identify_pareto_frontier(eval_results, dataset):
@@ -101,6 +103,7 @@ def identify_pareto_frontier(eval_results, dataset):
         "sustainability": "combined_score",
         "sustainability_assurance": "provider_micro_f1",
         "sustainability_emissions_inventory": "combined_score",
+        "sustainability_environmental_target_deadlines": "membership_micro_f1",
         "biodex": "avg_rp_at_5",
     }
     
@@ -171,6 +174,7 @@ def print_pareto_frontier_summary(eval_results, dataset):
         "sustainability": "combined_score",
         "sustainability_assurance": "provider_micro_f1",
         "sustainability_emissions_inventory": "combined_score",
+        "sustainability_environmental_target_deadlines": "membership_micro_f1",
         "biodex": "avg_rp_at_5",
     }
     
@@ -231,6 +235,7 @@ def save_pareto_frontier_results(eval_results, dataset, output_path):
         "sustainability": "combined_score",
         "sustainability_assurance": "provider_micro_f1",
         "sustainability_emissions_inventory": "combined_score",
+        "sustainability_environmental_target_deadlines": "membership_micro_f1",
         "biodex": "avg_rp_at_5",
     }
     
@@ -329,6 +334,15 @@ def get_evaluate_func(dataset, mode="train"):
             return medec_evaluate(method_name, results_file_path, original_json_path)
         return medec_eval_func
     
+    elif dataset.lower() == "sustainability_environmental_target_deadlines":
+        if mode != "train":
+            raise ValueError("Environmental target deadlines has reference labels only for mode='train'")
+
+        def target_deadlines_eval_func(method_name, results_file_path):
+            return target_deadlines_evaluate(method_name, results_file_path)
+
+        return target_deadlines_eval_func
+
     elif dataset.lower() == "sustainability_emissions_inventory":
         if mode != "train":
             raise ValueError("Emissions inventory has reference labels only for mode='train'")
@@ -750,10 +764,11 @@ def run_dataset_evaluation(dataset, nodes_or_files, output_path, ground_truth_pa
             # Create plots
             _create_medec_plots(eval_results, output_path, root_cost)
     
-    elif dataset.lower() in {"sustainability_assurance", "sustainability_emissions_inventory"}:
+    elif dataset.lower() in {"sustainability_assurance", "sustainability_emissions_inventory", "sustainability_environmental_target_deadlines"}:
         # Retain all per-report diagnostics; metric mappings above choose the scalar.
         scorer = {"sustainability_emissions_inventory": emissions_inventory_evaluate,
-                  "sustainability_assurance": sustainability_assurance_evaluate}[dataset.lower()]
+                  "sustainability_assurance": sustainability_assurance_evaluate,
+                  "sustainability_environmental_target_deadlines": target_deadlines_evaluate}[dataset.lower()]
         print(f"\n🧪 Evaluating {dataset} results against reference annotations ...")
 
         for item in nodes_or_files:

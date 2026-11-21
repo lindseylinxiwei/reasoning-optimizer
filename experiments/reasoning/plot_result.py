@@ -11,6 +11,7 @@ dataset_metrics = {
     "sustainability": "combined_score",
     "sustainability_assurance": "provider_micro_f1",
     "sustainability_emissions_inventory": "combined_score",
+    "sustainability_environmental_target_deadlines": "membership_micro_f1",
     "biodex": "avg_rp_at_5",
 }
 
