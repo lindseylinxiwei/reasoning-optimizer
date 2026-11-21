@@ -61,6 +61,7 @@ class ParetoFrontier:
             "medec": "combined_score",
             "sustainability": "combined_score",
             "sustainability_assurance": "provider_micro_f1",
+            "sustainability_emissions_inventory": "combined_score",
             "biodex": "avg_rp_at_5",  # Optimize for RP@5 as specified
             "facility": "combined_score",
         }

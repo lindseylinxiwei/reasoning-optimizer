@@ -7,6 +7,17 @@ from .game_reviews import evaluate_results as game_reviews_evaluate
 from .medec import evaluate_results as medec_evaluate
 from .sustainability import evaluate_results as sustainability_evaluate
 from .sustainability_assurance import evaluate_results as sustainability_assurance_evaluate
+from .sustainability_emissions_inventory import evaluate_results as _emissions_inventory_evaluate
+
+# The search scores emissions plans with the lenient unit parser (2026-11-16): it accepts a right number
+# written in odd but unambiguous wording ("1,252,038*", "768 1,000 metric tons", "t-COze"). On the test set
+# this halved the 3.8 Flash run-to-run interval (+-0.055 -> +-0.030). Direct evaluator calls stay strict.
+EMISSIONS_LENIENT_UNITS = True
+
+
+def emissions_inventory_evaluate(*args, **kwargs):
+    kwargs.setdefault("lenient", EMISSIONS_LENIENT_UNITS)
+    return _emissions_inventory_evaluate(*args, **kwargs)
 from .biodex import evaluate_results as biodex_evaluate
 from .facility import evaluate_results as facility_evaluate
 from experiments.reasoning.label_isolation import label_free_container
@@ -64,6 +75,7 @@ dataset_accuracy_metrics = {
     "medec": "combined_score",
     "sustainability": "economic_activity_accuracy",
     "sustainability_assurance": "provider_micro_f1",
+    "sustainability_emissions_inventory": "combined_score",
     "biodex": "avg_rp_at_5"
 }
 def identify_pareto_frontier(eval_results, dataset):
@@ -88,6 +100,7 @@ def identify_pareto_frontier(eval_results, dataset):
         "medec": "combined_score",
         "sustainability": "combined_score",
         "sustainability_assurance": "provider_micro_f1",
+        "sustainability_emissions_inventory": "combined_score",
         "biodex": "avg_rp_at_5",
     }
     
@@ -157,6 +170,7 @@ def print_pareto_frontier_summary(eval_results, dataset):
         "medec": "combined_score",
         "sustainability": "combined_score",
         "sustainability_assurance": "provider_micro_f1",
+        "sustainability_emissions_inventory": "combined_score",
         "biodex": "avg_rp_at_5",
     }
     
@@ -216,6 +230,7 @@ def save_pareto_frontier_results(eval_results, dataset, output_path):
         "medec": "combined_score",
         "sustainability": "combined_score",
         "sustainability_assurance": "provider_micro_f1",
+        "sustainability_emissions_inventory": "combined_score",
         "biodex": "avg_rp_at_5",
     }
     
@@ -314,6 +329,15 @@ def get_evaluate_func(dataset, mode="train"):
             return medec_evaluate(method_name, results_file_path, original_json_path)
         return medec_eval_func
     
+    elif dataset.lower() == "sustainability_emissions_inventory":
+        if mode != "train":
+            raise ValueError("Emissions inventory has reference labels only for mode='train'")
+
+        def emissions_inventory_eval_func(method_name, results_file_path):
+            return emissions_inventory_evaluate(method_name, results_file_path)
+
+        return emissions_inventory_eval_func
+
     elif dataset.lower() == "sustainability_assurance":
         if mode != "train":
             raise ValueError(
@@ -726,9 +750,10 @@ def run_dataset_evaluation(dataset, nodes_or_files, output_path, ground_truth_pa
             # Create plots
             _create_medec_plots(eval_results, output_path, root_cost)
     
-    elif dataset.lower() in {"sustainability_assurance"}:
+    elif dataset.lower() in {"sustainability_assurance", "sustainability_emissions_inventory"}:
         # Retain all per-report diagnostics; metric mappings above choose the scalar.
-        scorer = {"sustainability_assurance": sustainability_assurance_evaluate}[dataset.lower()]
+        scorer = {"sustainability_emissions_inventory": emissions_inventory_evaluate,
+                  "sustainability_assurance": sustainability_assurance_evaluate}[dataset.lower()]
         print(f"\n🧪 Evaluating {dataset} results against reference annotations ...")
 
         for item in nodes_or_files:

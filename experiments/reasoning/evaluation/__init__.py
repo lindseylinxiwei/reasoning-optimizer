@@ -49,3 +49,13 @@ def _sustainability_assurance_scorer(results_file: str, ground_truth: str):
 
 
 register_scorer("sustainability_assurance", _sustainability_assurance_scorer)
+
+
+from .sustainability_emissions_inventory import evaluate_results as _emissions_evaluate
+
+
+def _emissions_scorer(results_file: str, ground_truth: str):
+    return _emissions_evaluate("docetl", results_file, ground_truth_file=ground_truth)
+
+
+register_scorer("sustainability_emissions_inventory", _emissions_scorer)

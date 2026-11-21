@@ -424,6 +424,7 @@ class SimpleBaselineAgent:
             "biodex": "Rank Precision at 5/10 and Term Recall for biochemical reaction prediction",
             "sustainability": "Economic activity accuracy and company name accuracy for sustainability analysis",
             "sustainability_assurance": "Micro-F1 over (report ID, assurance provider) pairs; verbatim evidence quotes are diagnostics only",
+            "sustainability_emissions_inventory": "Search quality: 0.8 * number micro-F1 + 0.2 * joint micro-F1. A joint TP requires a matching quantity and its own scope evidence with reference Jaccard >= 0.5. Cost is a separate objective.",
             "game_reviews": "Combined accuracy score for game review sentiment analysis",
             "medec": "Combined score for medical entity classification",
             "facility": "Combined score (urgency, sentiment, and categories accuracy) for facility support message classification"

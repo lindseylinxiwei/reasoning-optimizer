@@ -80,6 +80,18 @@ MODEL_STATS = {
         "gemini-2.5-pro": {"acc": 0.72196783625731, "cost": 10.528458},
         "gemini-2.5-flash-lite": {"acc": 0.6054982297865206, "cost": 0.497641},
     },
+    "sustainability_emissions_inventory": {
+        # Gemini sweep on the original pipeline, train split (40 reports), 2026-11-16; lenient-unit
+        # combined_score. gemini-3-flash-preview left out: 11 of its calls timed out and dropped reports.
+        "gemini-3.1-flash-lite": {"acc": 0.5215686274509804, "cost": 1.109177},
+        "gemini-3.5-flash-lite": {"acc": 0.5806451612903227, "cost": 1.371425},
+        "gemini-3.6-flash": {"acc": 0.908641975308642, "cost": 3.664488},
+        "gemini-3.7-flash": {"acc": 0.9365853658536586, "cost": 3.927066},
+        "gemini-3.8-flash": {"acc": 0.9463414634146342, "cost": 4.06392},
+        "gemini-3.5-flash": {"acc": 0.9024390243902439, "cost": 8.037471},
+        "gemini-4-argon": {"acc": 0.9349397590361447, "cost": 8.584404},
+        "gemini-3.1-pro-preview": {"acc": 0.8500000000000001, "cost": 13.14241},
+    },
     "sustainability_assurance": {
         # Gemini sweep on the original pipeline, train split (40 reports), 2026-11-16; provider_micro_f1.
         # gemini-3-flash-preview left out: 8 of its calls timed out and dropped reports.
@@ -136,6 +148,13 @@ FRONTIER_MODELS = {
     "game_reviews": {
         "gpt-4.1-nano",
         "gpt-5-nano"
+    },
+    "sustainability_emissions_inventory": {
+        "gemini-3.1-flash-lite",
+        "gemini-3.5-flash-lite",
+        "gemini-3.6-flash",
+        "gemini-3.7-flash",
+        "gemini-3.8-flash",
     },
     "sustainability_assurance": {
         "gemini-3.1-flash-lite",
@@ -216,6 +235,18 @@ MODEL_COSTS = {
         "gemini-2.5-pro": 10.528458,
         "gemini-2.5-flash-lite": 0.497641,
     },
+    "sustainability_emissions_inventory": {
+        # Gemini sweep on the original pipeline, train split (40 reports), 2026-11-16; lenient-unit
+        # combined_score. gemini-3-flash-preview left out: 11 of its calls timed out and dropped reports.
+        "gemini-3.1-flash-lite": 1.109177,
+        "gemini-3.5-flash-lite": 1.371425,
+        "gemini-3.6-flash": 3.664488,
+        "gemini-3.7-flash": 3.927066,
+        "gemini-3.8-flash": 4.06392,
+        "gemini-3.5-flash": 8.037471,
+        "gemini-4-argon": 8.584404,
+        "gemini-3.1-pro-preview": 13.14241,
+    },
     "sustainability_assurance": {
         # Gemini sweep on the original pipeline, train split (40 reports), 2026-11-16; provider_micro_f1.
         # gemini-3-flash-preview left out: 8 of its calls timed out and dropped reports.
@@ -271,6 +302,13 @@ first_layer_yaml_paths = {
         "gpt_4.1_nano_config.yaml",
         "gpt_5_nano_config.yaml",
     ],
+    "sustainability_emissions_inventory": [
+        "gemini_3.1_flash_lite_config.yaml",
+        "gemini_3.5_flash_lite_config.yaml",
+        "gemini_3.6_flash_config.yaml",
+        "gemini_3.7_flash_config.yaml",
+        "gemini_3.8_flash_config.yaml",
+    ],
     "sustainability_assurance": [
         "gemini_3.1_flash_lite_config.yaml",
         "gemini_3.5_flash_lite_config.yaml",
@@ -318,6 +356,13 @@ first_layer_yaml_paths_pruned = {
     "game_reviews": [
         "gpt_4.1_nano_config.yaml",
         "gpt_5_nano_config.yaml",
+    ],
+    "sustainability_emissions_inventory": [
+        "gemini_3.1_flash_lite_config.yaml",
+        "gemini_3.5_flash_lite_config.yaml",
+        "gemini_3.6_flash_config.yaml",
+        "gemini_3.7_flash_config.yaml",
+        "gemini_3.8_flash_config.yaml",
     ],
     "sustainability_assurance": [
         "gemini_3.1_flash_lite_config.yaml",

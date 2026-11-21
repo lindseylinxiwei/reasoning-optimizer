@@ -206,6 +206,7 @@ class MCTS:
             "medec": "combined_score", 
             "sustainability": "combined_score",
             "sustainability_assurance": "provider_micro_f1",
+            "sustainability_emissions_inventory": "combined_score",
             "biodex": "avg_rp_at_5",
         }
         # Set up log file path
@@ -384,6 +385,8 @@ class MCTS:
             primary_metric = self.dataset_metrics.get(self.dataset_name)
             if primary_metric and primary_metric in results:
                 true_accuracy = results[primary_metric]
+            elif self.dataset_name == "sustainability_emissions_inventory":
+                raise ValueError("Emissions evaluator must return combined_score; refusing a legacy or incomplete score")
             else:
                 # Fallback to first numerical value found if dataset unknown or metric missing
                 true_accuracy = next(
