@@ -156,6 +156,11 @@ class MCTS:
         self.tree_lock = threading.RLock()
         self.max_concurrent_agents = 3
         
+        from docetl.reasoning_optimizer.directives.base import block_models_for
+        removed_models = block_models_for(dataset_name)
+        if removed_models:
+            print(f"Models blocked for {dataset_name}: {removed_models}")
+
         # Start with base available actions
         self.available_actions = set(available_actions)
 

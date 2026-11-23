@@ -20,6 +20,31 @@ AVAILABLE_MODELS = [
     "gemini-4-argon",
 ]
 
+# Models a workload's search must not use although they are in AVAILABLE_MODELS.
+# MEDEC (2026-11-14): calls to these two models timed out on 6 to 16 of the 40 train notes in two
+# sweep attempts each, and DocETL drops a note whose call times out. In the first MEDEC search the
+# agent kept switching the map to gemini-3-flash-preview, and the plans lost up to 33 notes.
+# Emissions inventory (2026-11-16): in the first-layer sweep 11 of gemini-3-flash-preview's extraction calls
+# timed out after 3 attempts and dropped 11 of the 39 reports its filter kept.
+BLOCKED_MODELS = {
+    "medec": {"gemini-3-flash-preview", "gemini-3.1-pro-preview"},
+    "sustainability_emissions_inventory": {"gemini-3-flash-preview"},
+    # Assurance (2026-11-16): 8 of its extraction calls timed out in the first-layer sweep.
+    "sustainability_assurance": {"gemini-3-flash-preview"},
+    # Target deadlines (2026-11-17): 12 of its extraction calls timed out in the first-layer sweep.
+    "sustainability_environmental_target_deadlines": {"gemini-3-flash-preview"},
+}
+
+
+def block_models_for(dataset: str) -> list:
+    """Remove the workload's blocked models from AVAILABLE_MODELS for the rest of this process and
+    return the ones removed. The list is changed in place because the prompts, the rewrite schemas
+    and the model check all hold a reference to it. One process runs one search, so this is safe."""
+    blocked = BLOCKED_MODELS.get((dataset or "").lower(), set())
+    removed = [m for m in AVAILABLE_MODELS if m in blocked]
+    AVAILABLE_MODELS[:] = [m for m in AVAILABLE_MODELS if m not in blocked]
+    return removed
+
 
 def available_models_info() -> str:
     """Price table for AVAILABLE_MODELS from LiteLLM's model cost map (USD per 1M tokens)."""
