@@ -4,7 +4,7 @@ Walks the operations before the target and tracks an upper bound (tokens) for ev
 write. Raw dataset fields and anything not recognised are unbounded. Recognised writers:
   code_map from take_head_tail     (head_words + tail_words) words
   jev_retrieve                     evidence_chars characters
-  jev_chunk_retrieve               max_chars characters if set; a share of the document is unbounded
+  jev_chunk_retrieve               max_chars characters if set; a share or a threshold is unbounded
   LLM map / parallel_map           generated output fields
   split (token_count)              num_tokens per chunk
   gather without a 'middle'        chunk * (1 + peripheral head/tail chunks); a 'middle' section

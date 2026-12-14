@@ -6,7 +6,7 @@ import pytest
 import yaml
 
 import docetl.retrieval.jev_backend as jev_backend
-from docetl.operations.jev_chunk_retrieve import chunk_bounds, kept_chunks, payload, plan
+from docetl.retrieval.jev_chunks import chunk_bounds, kept_chunks, payload, plan, select
 from docetl.reasoning_optimizer.directives import DIRECTIVE_REGISTRY, JevRetrievalDirective
 from docetl.reasoning_optimizer.instantiate_schemas import JevRetrievalInstantiateSchema
 from docetl.runner import DSLRunner
@@ -106,6 +106,35 @@ def test_schema_rejects_bad_configs():
         JevChunkRetrieveOperation.schema(**base, share=0)
     with pytest.raises(Exception):
         JevChunkRetrieveOperation.schema(**{**base, "targets": [TARGET, TARGET]}, share=0.1)
+    with pytest.raises(Exception, match="exactly one"):
+        JevChunkRetrieveOperation.schema(**base)
+    with pytest.raises(Exception, match="exactly one"):
+        JevChunkRetrieveOperation.schema(**base, share=0.1, threshold=0.5)
+    assert JevChunkRetrieveOperation.schema(**base, threshold=0.5).threshold == 0.5
+
+
+def test_select_by_threshold_then_cap():
+    scores = [0.1, 0.6, 0.9, 0.5, 0.2]
+    assert sorted(select(scores, threshold=0.5)) == [1, 2, 3]
+    assert select(scores, k=2, threshold=0.5) == [2, 1]
+    assert select(scores, threshold=0.95) == []
+    assert select(scores, k=2) == kept_chunks(scores, 2)
+
+
+def test_threshold_keeps_every_chunk_at_or_above_it(tmp_path, jev_calls):
+    text = long_doc()
+    out, cost = run_pipeline(tmp_path, [{"id": 1, "text": text}], share=None, threshold=0.5)
+    view, diag = out[0]["text_jev"], out[0]["_retrieve_business_retrieval"]
+    asked = [k for p in jev_calls for k in p["questions"]]
+    hits = {k.split("_")[0] for p in jev_calls for k in p["questions"]
+            if "manufacturer" in dict(CHUNK.findall(p["state"]["source_text"]))[k.split("_")[0]]}
+    assert cost > 0 and len(asked) == diag["chunks"] and diag["kept_chunks"] == len(hits) >= 1
+    assert "manufacturer of industrial pumps" in view and diag["kept_min_score"] == 0.9
+
+
+def test_threshold_with_no_chunk_above_it_keeps_nothing(tmp_path, jev_calls):
+    out, _ = run_pipeline(tmp_path, [{"id": 1, "text": "A short report."}], share=None, threshold=0.95)
+    assert out[0]["text_jev"] == "" and jev_calls      # a threshold always scores, even a short document
 
 
 # ---- jev_retrieval rewrite ---------------------------------------------------------------
