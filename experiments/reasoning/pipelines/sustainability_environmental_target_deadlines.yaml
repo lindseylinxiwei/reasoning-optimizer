@@ -1,0 +1,90 @@
+# Candidate map-reduce workload: dated environmental targets grouped by topic.
+# Train40, label-free input. No experiments have been run for this candidate.
+# Run from the repository root.
+default_model: gemini/gemini-3.5-flash-lite
+bypass_cache: true
+datasets:
+  company_reports:
+    type: file
+    path: experiments/reasoning/data/train/sustainability.json
+operations:
+- name: extract_environmental_target_deadlines
+  type: map
+  litellm_completion_kwargs:
+    temperature: 0.0
+  output:
+    schema:
+      targets: 'list[{topic: string, target_year: integer}]'
+  prompt: |
+    Find this company's environmental targets and their deadline years.
+    Include targets for its operations, products, supply chain and investment
+    portfolio. Include interim milestones and targets described as achieved.
+    Exclude explicitly withdrawn or replaced targets.
+
+    Use these topics:
+    - emissions: greenhouse-gas reductions or net zero, carbon neutrality or negativity.
+    - renewable_energy: renewable energy or electricity.
+    - water: water use, reuse or replenishment, including water-positive goals.
+    - waste: waste reduction, diversion, recycling, recycled content or recyclability.
+
+    Count targets with numerical or all/none outcomes and the named end states
+    above, including zero waste. Ignore plans merely to develop a policy or strategy.
+    A deadline must be explicitly linked to the target; use the end year of a target period. Baseline,
+    announcement and reporting years are not deadlines. Annual rates alone have no
+    deadline. Ignore scenarios and other organizations' or national goals.
+
+    Return unique {topic, target_year} pairs in targets, or [].
+
+    Report:
+    {{ input.tot_text_raw }}
+
+# Expand each report's target list into rows with top-level topic and target_year.
+# This is deterministic and makes no model calls.
+- name: unnest_environmental_targets
+  type: unnest
+  unnest_key: targets
+  recursive: true
+  depth: 2
+  expand_fields:
+  - topic
+  - target_year
+  keep_empty: false
+
+- name: aggregate_environmental_targets_by_topic
+  type: reduce
+  reduce_key: topic
+  associative: true
+  synthesize_resolve: false
+  pass_through: false
+  litellm_completion_kwargs:
+    temperature: 0.0
+  input:
+    schema:
+      id: integer
+      topic: string
+      target_year: integer
+  output:
+    # DocETL adds the topic group key to each result automatically.
+    schema:
+      targets: 'list[{report_id: string, target_year: integer}]'
+  prompt: |
+    For {{ reduce_key.topic }}, collect all distinct {report_id, target_year} pairs.
+    Use report IDs as strings. Keep different target years for the same report.
+    Return the pairs in targets.
+
+    Targets:
+    {% for item in inputs %}
+    {{ item.id }}: {{ item.target_year }}
+    {% endfor %}
+
+pipeline:
+  steps:
+  - name: sustainability_environmental_target_deadlines_analysis
+    input: company_reports
+    operations:
+    - extract_environmental_target_deadlines
+    - unnest_environmental_targets
+    - aggregate_environmental_targets_by_topic
+  output:
+    type: file
+    path: experiments/reasoning/outputs/sustainability_environmental_target_deadlines_baseline.json
